@@ -83,12 +83,13 @@ const TREND_METRICS = [
   },
 ]
 
-function CustomTooltip({ active, payload, label, format }) {
+function CustomTooltip({ active, payload, format }) {
   if (!active || !payload?.length) return null
   const val = payload[0]?.value
+  const displayLabel = payload[0]?.payload?.label
   return (
     <div className="bg-white border border-gray-200 rounded-lg shadow-md px-3 py-2 text-xs">
-      <p className="text-gray-500 mb-1">{label}</p>
+      <p className="text-gray-500 mb-1">{displayLabel}</p>
       <p className="font-bold text-gray-900">{val != null ? format(val) : '—'}</p>
     </div>
   )
@@ -130,7 +131,8 @@ function TrendChart({ metric, data, goals }) {
         <LineChart data={data} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
           <XAxis
-            dataKey="label"
+            dataKey="index"
+            tickFormatter={(i) => data[i]?.label ?? ''}
             tick={{ fontSize: 10, fill: '#9ca3af' }}
             axisLine={false}
             tickLine={false}
@@ -319,11 +321,12 @@ export default function TrendsTab({ analyses, goals }) {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {TREND_METRICS.map((metric) => {
-            const data = filtered.map((a) => {
+            const data = filtered.map((a, i) => {
               const months = a.period_months || 1
               const raw = a[metric.key]
               const value = metric.perMonth && raw != null ? raw / months : raw
               return {
+                index: i,
                 label: shortPeriod(a.period),
                 value: value != null ? value : null,
               }
