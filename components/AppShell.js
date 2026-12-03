@@ -115,11 +115,7 @@ export default function AppShell({ user, initialAnalyses, initialGoals }) {
         throw new Error('Could not extract metrics from this report. Please try a different file.')
       }
 
-      const periodMonths = parsed.period_months
       const dbPayload = { ...parsed, goals }
-      if (dbPayload.period_months != null) {
-        dbPayload.period_months = Math.max(1, Math.round(dbPayload.period_months))
-      }
       const { data, error } = await supabase
         .from('analyses')
         .insert({ user_id: user.id, ...dbPayload })
@@ -128,7 +124,7 @@ export default function AppShell({ user, initialAnalyses, initialGoals }) {
 
       if (error) throw new Error(error.message)
 
-      const displayData = { ...data, period_months: periodMonths ?? data.period_months }
+      const displayData = { ...data }
       setAnalyses((prev) => [displayData, ...prev])
       setCurrentAnalysis(displayData)
     } catch (err) {
