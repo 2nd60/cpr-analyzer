@@ -95,7 +95,13 @@ export default function Dashboard({ analysis, goals, onGoalsChange, analyses, on
                 {a.shop_name || 'Shop Performance Report'}
               </h1>
               <p className="text-sm text-gray-500 mt-0.5">
-                {[a.period, a.period_months ? `${a.period_months}-month period` : null]
+                {[a.period, a.period_months != null ? (
+                  a.period_months < 0.5
+                    ? `${Math.round(a.period_months * 30.4375)}-day period`
+                    : a.period_months < 1.5
+                    ? `${Math.round(a.period_months * 4.345)}-week period`
+                    : `${Math.round(a.period_months)}-month period`
+                ) : null]
                   .filter(Boolean)
                   .join(' · ')}
               </p>
@@ -174,9 +180,10 @@ export default function Dashboard({ analysis, goals, onGoalsChange, analyses, on
                   const b = BENCHMARKS[key]
                   const months = a.period_months || 1
                   const monthlyGoal = goals[key] ?? b.goal
-                  const goalVal = b.perMonth ? monthlyGoal * months : monthlyGoal
-                  const gaugeMax = b.perMonth ? b.gaugeMax * months : b.gaugeMax
-                  const value = b.compute ? b.compute(a) : a[b.field ?? key]
+                  const goalVal = monthlyGoal
+                  const gaugeMax = b.gaugeMax
+                  const rawValue = b.compute ? b.compute(a) : a[b.field ?? key]
+                  const value = b.perMonth && rawValue != null ? rawValue / months : rawValue
                   return (
                     <Speedometer
                       key={key}
