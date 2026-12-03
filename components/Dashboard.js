@@ -180,17 +180,19 @@ export default function Dashboard({ analysis, goals, onGoalsChange, analyses, on
                   const b = BENCHMARKS[key]
                   const months = a.period_months || 1
                   const monthlyGoal = goals[key] ?? b.goal
-                  const goalVal = monthlyGoal
-                  const gaugeMax = b.gaugeMax
-                  const rawValue = b.compute ? b.compute(a) : a[b.field ?? key]
-                  const value = b.perMonth && rawValue != null ? rawValue / months : rawValue
+                  const goalVal = b.perMonth ? monthlyGoal * months : monthlyGoal
+                  const gaugeMax = b.perMonth ? b.gaugeMax * months : b.gaugeMax
+                  const value = b.compute ? b.compute(a) : a[b.field ?? key]
+                  const periodLabel = b.perMonth && months < 0.9
+                    ? `${b.label} (${Math.round(goalVal)}/wk · ${monthlyGoal}/mo goal)`
+                    : b.label
                   return (
                     <Speedometer
                       key={key}
                       value={value}
                       goal={goalVal}
                       gaugeMax={gaugeMax}
-                      label={b.label}
+                      label={periodLabel}
                       format={b.format}
                     />
                   )
